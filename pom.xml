@@ -84,7 +84,7 @@
                     </dependency>
                 </dependencies>
                 <configuration>
-                    <configLocation>../backend/config/checkstyle/checkstyle.xml</configLocation>
+                    <configLocation>config/checkstyle/checkstyle.xml</configLocation>
                     <inputEncoding>UTF-8</inputEncoding>
                     <consoleOutput>true</consoleOutput>
                     <includeTestSourceDirectory>true</includeTestSourceDirectory>
