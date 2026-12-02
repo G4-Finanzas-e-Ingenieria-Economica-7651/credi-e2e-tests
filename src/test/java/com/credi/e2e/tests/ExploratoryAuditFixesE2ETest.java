@@ -197,7 +197,7 @@ class ExploratoryAuditFixesE2ETest extends BaseE2ETest {
 
             // Assert
             assertThat(onboardingVisible).isTrue();
-            assertThat(introText).contains("0 %").contains("RUC");
+            assertThat(introText).contains("0%").contains("RUC");
             assertThat(trackingCode).startsWith("AFI-");
             assertThat(otpCode).matches("\\d{6}");
             assertThat(lookupOtpVisible).isTrue();

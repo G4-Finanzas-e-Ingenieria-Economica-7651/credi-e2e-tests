@@ -109,11 +109,12 @@ class CrediV4Round2E2ETest extends BaseE2ETest {
             throws IOException, InterruptedException {
         String apiBase = E2EConfig.getApiUrl();
         String dni = String.valueOf(ThreadLocalRandom.current().nextInt(10_000_000, 99_999_999));
+        String alphaTag = digitsToLetters(dni);
         String payload = "{"
                 + "\"documentType\":\"DNI\","
                 + "\"documentNumber\":\"" + dni + "\","
                 + "\"firstName\":\"QA\","
-                + "\"lastName\":\"Round2 " + dni + "\","
+                + "\"lastName\":\"Round " + alphaTag + "\","
                 + "\"phone\":\"987654321\","
                 + "\"address\":\"Av. Prueba 100\","
                 + "\"username\":\"qa.r2." + dni + "\","
@@ -144,6 +145,17 @@ class CrediV4Round2E2ETest extends BaseE2ETest {
                 HttpResponse.BodyHandlers.ofString());
         assertThat(res.statusCode()).isEqualTo(201);
         return extractGroup(ID_PATTERN, res.body(), "clientId");
+    }
+
+    private static String digitsToLetters(String digits) {
+        StringBuilder sb = new StringBuilder(digits.length());
+        for (int i = 0; i < digits.length(); i++) {
+            char ch = digits.charAt(i);
+            if (ch >= '0' && ch <= '9') {
+                sb.append((char) ('A' + (ch - '0')));
+            }
+        }
+        return sb.toString();
     }
 
     /**

@@ -28,7 +28,7 @@ class DemoConsoleE2ETest extends BaseE2ETest {
 
     private static final String DEMO_KEY = System.getProperty(
             "credi.demoKey", System.getenv().getOrDefault("CREDI_DEMO_KEY", "demo-local-credi-2026"));
-    private static final String STEP_2_TITLE = "Cuánto cobrar hoy a cada cliente";
+    private static final String STEP_2_TITLE = "Cartera y Exigible hoy";
 
     /**
      * Safety net: leaves the database at seed data after the whole suite, even if a test aborted
