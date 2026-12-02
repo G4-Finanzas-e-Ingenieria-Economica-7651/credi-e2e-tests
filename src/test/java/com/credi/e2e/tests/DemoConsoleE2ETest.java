@@ -75,8 +75,7 @@ class DemoConsoleE2ETest extends BaseE2ETest {
             console.waitForServerReady();
             console.waitForKeyValidated();
             String systemDate = console.getSystemDateText();
-            console.clickNext();
-            console.clickNext();
+            console.advanceToStep(2);
             console.waitForStepCounterStartingWith("Paso 2 de");
             String titleAtStep2 = console.getStepTitle();
             console.openStepList();

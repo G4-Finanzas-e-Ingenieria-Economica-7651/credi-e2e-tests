@@ -12,6 +12,7 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 public class DemoConsolePage extends BasePage {
 
     private static final Duration SLOW_SERVER_TIMEOUT = Duration.ofSeconds(90);
+    private static final int MAX_ACTION_CLICKS = 40;
 
     private final WebDriverWait slowWait;
 
@@ -110,9 +111,33 @@ public class DemoConsolePage extends BasePage {
         clickTestId("demo-prev-btn");
     }
 
-    /** Opens the step list panel. */
+    /**
+     * Presses "Siguiente" (action by action, then step by step) until the step counter reaches the
+     * given step, so each step entered along the way saves its restore point.
+     *
+     * @param index target step index
+     */
+    public void advanceToStep(int index) {
+        String prefix = "Paso " + index + " de";
+        for (int i = 0; i < MAX_ACTION_CLICKS; i++) {
+            String text = readTestId("demo-step-counter");
+            if (text != null && text.startsWith(prefix)) {
+                return;
+            }
+            clickNext();
+        }
+        waitForStepCounterStartingWith(prefix);
+    }
+
+    /**
+     * Makes the step list visible: on wide screens it is always shown, on narrow ones the "Pasos"
+     * button opens it as a panel.
+     */
     public void openStepList() {
-        clickTestId("demo-list-btn");
+        var toggles = driver.findElements(byTestId("demo-list-btn"));
+        if (!toggles.isEmpty() && toggles.get(0).isDisplayed()) {
+            clickTestId("demo-list-btn");
+        }
         waitForVisible(byTestId("demo-list-panel"));
     }
 
