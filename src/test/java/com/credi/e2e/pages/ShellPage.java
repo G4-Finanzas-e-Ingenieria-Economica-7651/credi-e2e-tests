@@ -1,5 +1,7 @@
 package com.credi.e2e.pages;
 
+import java.util.List;
+import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 
@@ -392,6 +394,18 @@ public class ShellPage extends BasePage {
                 }
             }
             return !isTestIdVisible("offline-queue-badge");
+        });
+    }
+
+    /**
+     * Returns the {@code class} attribute of the shell layout sidebar {@code <aside>}.
+     *
+     * @return sidebar class attribute value
+     */
+    public String getSidebarClassAttribute() {
+        return wait.until(d -> {
+            List<WebElement> found = d.findElements(By.tagName("aside"));
+            return found.isEmpty() ? null : found.get(0).getAttribute("class");
         });
     }
 }

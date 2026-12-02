@@ -184,13 +184,16 @@ public class StoreAffiliationPage extends BasePage {
     }
 
     /**
-     * Enters an OTP code into the lookup verification box and submits it.
+     * Enters an OTP code into the lookup verification box, submits it and waits until the
+     * tracked status badge reflects the verification.
      *
      * @param code 6-digit verification code
      */
     public void verifyLookupOtp(String code) {
+        String statusBefore = getTrackStatusBadgeText();
         typeTestId("affiliation-lookup-otp-input", code);
         clickTestId("affiliation-lookup-verify-btn");
+        wait.until(d -> !statusBefore.equals(getTrackStatusBadgeText()));
     }
 
     /**

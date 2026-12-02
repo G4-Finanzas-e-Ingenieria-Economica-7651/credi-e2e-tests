@@ -150,5 +150,33 @@ class SenmacheAlignmentE2ETest extends BaseE2ETest {
             assertThat(receiptCode).contains("PAG-");
             assertThat(receiptText).contains("180.00").contains("0.00");
         }
+
+        /**
+         * Verifies the POS catalog shows ELE-003 with credit price S/ 540.00 and that the CUOTAS
+         * audit TCEA for Elena (CLI-004) buying CAN-001 (S/ 180.00) in 3 installments is 26.7691901 %.
+         */
+        @Test
+        void shouldShowFrigobarCreditPriceAndElenaCan001ThreeInstallmentTcea() {
+            // Arrange
+            open("/login");
+            new LoginPage(driver).loginAs("store", "admin@donjose.pe", "TiendaDonJose2026!");
+            wait.until(d -> d.getCurrentUrl().contains("/store/"));
+            new ShellPage(driver).navigateSidebar("pos");
+            PosPage posPage = new PosPage(driver);
+            posPage.waitForLoaded();
+
+            // Act
+            posPage.selectClientContaining("Elena");
+            posPage.filterSearch("ELE-003");
+            String frigobarCardText = posPage.getProductCardText("ELE-003");
+            posPage.filterSearch("CAN-001");
+            posPage.addProduct("CAN-001");
+            posPage.selectModalityInstallments("3");
+            String tceaText = posPage.getAuditTceaText();
+
+            // Assert
+            assertThat(frigobarCardText).contains("Frigobar 93 L puerta reversible").contains("540.00");
+            assertThat(tceaText).contains("26.7691901 %");
+        }
     }
 }

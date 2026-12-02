@@ -480,6 +480,76 @@ class FullCatalogOfflineMobileVisualE2ETest extends BaseE2ETest {
             assertThat(sheetCatalogVisible).isTrue();
             assertNoSevereBrowserErrors();
         }
+
+        /**
+         * Verifies the store clients list due-today pills: CLI-001 S/ 143.19 and CLI-002 S/ 0.00.
+         */
+        @Test
+        void shouldShowClientsListDueTodayPills() {
+            // Arrange
+            open("/login");
+            new LoginPage(driver).loginAs("store", "admin@donjose.pe", "TiendaDonJose2026!");
+            wait.until(d -> d.getCurrentUrl().contains("/store/"));
+            new ShellPage(driver).navigateSidebar("clients");
+            ClientsListPage clientsPage = new ClientsListPage(driver);
+            clientsPage.waitForLoaded();
+
+            // Act
+            String cli001Due = clientsPage.getClientDueTodayText("CLI-001");
+            String cli002Due = clientsPage.getClientDueTodayText("CLI-002");
+
+            // Assert
+            assertThat(cli001Due).contains("S/ 143.19");
+            assertThat(cli002Due).contains("S/ 0.00");
+        }
+
+        /**
+         * Verifies the client portal for Maria shows the "Por vencer" card with S/ 128.61 due 05/12/2026.
+         */
+        @Test
+        void shouldShowMariaUpcomingCardWithTotalAndDueDate() {
+            // Arrange
+            open("/login");
+            new LoginPage(driver).loginAs("client", "maria.mendoza", "ClienteMaria2026!");
+            wait.until(d -> d.getCurrentUrl().contains("/client/"));
+            ClientPortalPage portalPage = new ClientPortalPage(driver);
+            portalPage.waitForAccountLoaded();
+
+            // Act
+            boolean upcomingVisible = portalPage.isUpcomingCardVisible();
+            String upcomingTotal = portalPage.getUpcomingTotalText();
+            String upcomingCardText = portalPage.getUpcomingCardText();
+
+            // Assert
+            assertThat(upcomingVisible).isTrue();
+            assertThat(upcomingTotal).contains("S/ 128.61");
+            assertThat(upcomingCardText).contains("05/12/2026");
+        }
+
+        /**
+         * Verifies Collections for Maria renders the print-only pending debt ticket (143.19) in the DOM
+         * and that the shell sidebar is hidden when printing. No payment is registered.
+         */
+        @Test
+        void shouldRenderPendingPrintTicketAndHideSidebarOnPrint() {
+            // Arrange
+            open("/login");
+            new LoginPage(driver).loginAs("store", "admin@donjose.pe", "TiendaDonJose2026!");
+            wait.until(d -> d.getCurrentUrl().contains("/store/"));
+            ShellPage shellPage = new ShellPage(driver);
+            shellPage.navigateSidebar("collections");
+            CollectionsPage collectionsPage = new CollectionsPage(driver);
+            collectionsPage.waitForLoaded();
+
+            // Act
+            collectionsPage.selectClientContaining("Mendoza");
+            String ticketText = collectionsPage.getPendingPrintTicketTextContent();
+            String sidebarClasses = shellPage.getSidebarClassAttribute();
+
+            // Assert
+            assertThat(ticketText).contains("143.19");
+            assertThat(sidebarClasses.split("\\s+")).contains("print:hidden");
+        }
     }
 
     /**

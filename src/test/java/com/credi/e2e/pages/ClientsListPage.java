@@ -140,4 +140,14 @@ public class ClientsListPage extends BasePage {
         clickTestId("help-close-" + fieldKey);
         waitForInvisible(byTestId("help-popover-" + fieldKey));
     }
+
+    /**
+     * Returns the "due today" pill text of a client card.
+     *
+     * @param clientCode client code (e.g. {@code CLI-001})
+     * @return visible due-today text
+     */
+    public String getClientDueTodayText(String clientCode) {
+        return getTextTestId("client-due-today-" + clientCode);
+    }
 }

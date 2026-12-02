@@ -331,4 +331,17 @@ public class CollectionsPage extends BasePage {
         clickTestId("collections-early-confirm-btn");
         waitForVisible(byTestId("collections-receipt-card"));
     }
+
+    /**
+     * Waits for the print-only pending debt ticket to be attached to the DOM and returns its
+     * {@code textContent} (the ticket is {@code hidden print:block}, never visible on screen).
+     *
+     * @return raw text content of the pending print ticket
+     */
+    public String getPendingPrintTicketTextContent() {
+        return wait.until(d -> {
+            List<WebElement> found = d.findElements(byTestId("collections-pending-print-ticket"));
+            return found.isEmpty() ? null : found.get(0).getAttribute("textContent");
+        });
+    }
 }

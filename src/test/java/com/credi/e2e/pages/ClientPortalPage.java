@@ -222,4 +222,31 @@ public class ClientPortalPage extends BasePage {
         clickTestId("client-payment-close-btn");
         waitForDialogClosed("client-payment-receipt-modal");
     }
+
+    /**
+     * Returns whether the "Por vencer" upcoming card is visible.
+     *
+     * @return {@code true} if the upcoming card is displayed
+     */
+    public boolean isUpcomingCardVisible() {
+        return isTestIdVisible("client-upcoming-card");
+    }
+
+    /**
+     * Returns the visible text of the "Por vencer" upcoming card (label and due date).
+     *
+     * @return upcoming card text
+     */
+    public String getUpcomingCardText() {
+        return getTextTestId("client-upcoming-card");
+    }
+
+    /**
+     * Returns the upcoming total amount text.
+     *
+     * @return formatted upcoming total
+     */
+    public String getUpcomingTotalText() {
+        return getTextTestId("client-upcoming-total");
+    }
 }
