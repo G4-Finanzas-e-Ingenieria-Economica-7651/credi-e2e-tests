@@ -1,10 +1,10 @@
 # Credi E2E Tests (Selenium 4 + JUnit 5)
 
-Suite automatizada de pruebas end-to-end en navegador real (12 suites ordenadas, 63 pruebas) con Page Object Model, auditoria Checkstyle y cero esperas fijas (`Thread.sleep`).
+Suite automatizada de pruebas end-to-end en navegador real (14 suites ordenadas, 72 pruebas) con Page Object Model, auditoria Checkstyle y cero esperas fijas (`Thread.sleep`).
 
 ## Tecnologías
 - Selenium 4.27.0, JUnit 5, AssertJ y Checkstyle
-- Patrón Page Object Model, 12 suites ordenadas y 63 pruebas
+- Patrón Page Object Model, 14 suites ordenadas y 72 pruebas
 
 ## Ejecucion local (Docker Compose activo en localhost)
 
