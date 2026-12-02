@@ -31,7 +31,7 @@ class ClientPortalAndTenantIsolationE2ETest extends BaseE2ETest {
     class GoodPathTests {
 
         /**
-         * Verifies CLI-001 portal shows 142.85 due, 75.17 available, terms, purchases, payments, and exports PDF.
+         * Verifies CLI-001 portal shows 143.19 due, 74.83 available, terms, purchases, payments, and exports PDF.
          */
         @Test
         void shouldDisplayCli001PortalSummaryPurchasesPaymentsAndPdfExport() {
@@ -63,8 +63,8 @@ class ClientPortalAndTenantIsolationE2ETest extends BaseE2ETest {
 
             // Assert
             assertThat(greeting).contains("Hola");
-            assertThat(totalDue).contains("142.85");
-            assertThat(availableCredit).contains("75.17");
+            assertThat(totalDue).contains("143.19");
+            assertThat(availableCredit).contains("74.83");
             assertThat(conditionsVisible).isTrue();
             assertThat(conditionsText).contains("18.50 %").contains("3.50 %").contains("500.00");
             assertThat(purchasesVisible).isTrue();

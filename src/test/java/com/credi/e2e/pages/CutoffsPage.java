@@ -256,4 +256,22 @@ public class CutoffsPage extends BasePage {
     public String getGenerateErrorText() {
         return getTextTestId("cutoffs-generate-error");
     }
+
+    /**
+     * Checks whether the overdue compensatory interest block is visible in the cutoff detail.
+     *
+     * @return {@code true} when {@code cutoff-detail-overdue-comp} is displayed
+     */
+    public boolean isDetailOverdueCompVisible() {
+        return isTestIdVisible("cutoff-detail-overdue-comp");
+    }
+
+    /**
+     * Returns the text inside the overdue compensatory interest block of the cutoff detail.
+     *
+     * @return overdue compensatory interest text
+     */
+    public String getDetailOverdueCompText() {
+        return getTextTestId("cutoff-detail-overdue-comp");
+    }
 }

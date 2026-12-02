@@ -192,6 +192,57 @@ class CashierCollectionAndAllocationE2ETest extends BaseE2ETest {
             assertThat(collectionsPage.isPendingEmptyVisible()).isTrue();
             assertThat(collectionsPage.getPendingEmptyText()).contains("Sin listas vencidas");
         }
+
+        /**
+         * Verifies CLI-001 rate badge, compensatory breakdown (0.34), itemized table with purchase dates,
+         * paymentDate recalculation (2026-11-05 -> 142.78 and back to 2026-11-10 -> 143.19), and CLI-003 313.74.
+         */
+        @Test
+        void shouldVerifyRateBadgeCompBreakdownItemsDateRecalculationAndCli003Totals() {
+            // Arrange
+            open("/login");
+            new LoginPage(driver).loginAs("store", "admin@donjose.pe", "TiendaDonJose2026!");
+            wait.until(d -> d.getCurrentUrl().contains("/store/"));
+            new ShellPage(driver).navigateSidebar("collections");
+            CollectionsPage collectionsPage = new CollectionsPage(driver);
+            collectionsPage.waitForLoaded();
+            collectionsPage.selectClientContaining("Mendoza");
+
+            // Act
+            String rateBadge = collectionsPage.getRateBadgeText();
+            String compBreakdown = collectionsPage.getCompBreakdownText();
+            boolean itemsVisible = collectionsPage.isItemsTableVisible();
+            String itemsTableText = collectionsPage.getItemsTableText();
+
+            collectionsPage.setPaymentDateAndRecalculate("2026-11-05");
+            wait.until(d -> collectionsPage.getTotalDueText().contains("142.78"));
+            String dueOnNov5 = collectionsPage.getTotalDueText();
+
+            collectionsPage.setPaymentDateAndRecalculate("2026-11-10");
+            wait.until(d -> collectionsPage.getTotalDueText().contains("143.19"));
+            String dueOnNov10 = collectionsPage.getTotalDueText();
+
+            collectionsPage.selectClientContaining("Benitez");
+            String jorgeDue = collectionsPage.getTotalDueText();
+            String jorgeBreakdown = collectionsPage.getCompBreakdownText();
+            String jorgeImputation = collectionsPage.getImputationCardText();
+
+            // Assert
+            assertThat(rateBadge).contains("18.50");
+            assertThat(compBreakdown).contains("4.75").contains("0.34");
+            assertThat(itemsVisible).isTrue();
+            assertThat(itemsTableText)
+                    .contains("REC-8102")
+                    .contains("REC-8840")
+                    .contains("15/09/2026")
+                    .contains("12/10/2026");
+            assertThat(dueOnNov5).contains("142.78");
+            assertThat(dueOnNov10).contains("143.19");
+
+            assertThat(jorgeDue).contains("313.74");
+            assertThat(jorgeBreakdown).contains("2.27").contains("9.56");
+            assertThat(jorgeImputation).contains("1.91").contains("11.83").contains("300.00");
+        }
     }
 
     /**
@@ -203,7 +254,7 @@ class CashierCollectionAndAllocationE2ETest extends BaseE2ETest {
     class GoodPathTests {
 
         /**
-         * Settles CLI-001 S/ 142.85 via Yape/Plin OP-778219 and verifies Art. 1257 bars, receipt, and S/ 218.02 credit.
+         * Settles CLI-001 S/ 143.19 via Yape/Plin OP-778219 and verifies Art. 1257 bars, receipt, and S/ 218.02 credit.
          */
         @Test
         void shouldConfirmFullPaymentOnCli001AndVerifyAllocationAndUpdatedStatement() {
@@ -238,18 +289,18 @@ class CashierCollectionAndAllocationE2ETest extends BaseE2ETest {
             assertThat(barsVisible).isTrue();
             assertThat(preImputation)
                     .contains("0.07")
-                    .contains("4.75")
+                    .contains("5.09")
                     .contains("138.03")
-                    .contains("142.85");
+                    .contains("143.19");
             assertThat(preProjectedAvailable).contains("218.02");
 
             assertThat(receiptVisible).isTrue();
             assertThat(receiptCodeLabel).contains("PAG-");
             assertThat(receiptText)
                     .contains("0.07")
-                    .contains("4.75")
+                    .contains("5.09")
                     .contains("138.03")
-                    .contains("142.85")
+                    .contains("143.19")
                     .contains("OP-778219")
                     .contains("S/ 0.00")
                     .contains("218.02");

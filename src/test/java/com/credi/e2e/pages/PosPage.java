@@ -489,4 +489,87 @@ public class PosPage extends BasePage {
     public String getOfflineSyncedBannerText() {
         return getTextTestId("pos-offline-synced-banner");
     }
+
+    /**
+     * Checks whether the POS installment financial audit summary is visible.
+     *
+     * @return {@code true} if {@code pos-installment-audit-summary} is displayed
+     */
+    public boolean isInstallmentAuditSummaryVisible() {
+        waitForVisible(byTestId("pos-installment-audit-summary"));
+        return isTestIdVisible("pos-installment-audit-summary");
+    }
+
+    /**
+     * Returns the full text of the POS installment financial audit summary.
+     *
+     * @return audit summary text
+     */
+    public String getInstallmentAuditSummaryText() {
+        return getTextTestId("pos-installment-audit-summary");
+    }
+
+    /**
+     * Returns the 7-decimal TEM text inside the POS installment audit summary.
+     *
+     * @return formatted TEM string
+     */
+    public String getAuditTemText() {
+        return getTextTestId("pos-audit-tem");
+    }
+
+    /**
+     * Returns the 7-decimal TCEA text inside the POS installment audit summary.
+     *
+     * @return formatted TCEA string
+     */
+    public String getAuditTceaText() {
+        return getTextTestId("pos-audit-tcea");
+    }
+
+    /**
+     * Expands the POS installment audit schedule table and waits for it to become visible.
+     */
+    public void expandAuditSchedule() {
+        scrollToTestId("pos-audit-schedule-toggle");
+        clickTestId("pos-audit-schedule-toggle");
+        waitForVisible(byTestId("pos-audit-schedule-table"));
+    }
+
+    /**
+     * Checks whether the expandable POS installment schedule table is visible.
+     *
+     * @return {@code true} when {@code pos-audit-schedule-table} is displayed
+     */
+    public boolean isAuditScheduleTableVisible() {
+        return isTestIdVisible("pos-audit-schedule-table");
+    }
+
+    /**
+     * Returns the visible text inside the expandable POS installment schedule table.
+     *
+     * @return schedule table text
+     */
+    public String getAuditScheduleTableText() {
+        return getTextTestId("pos-audit-schedule-table");
+    }
+
+    /**
+     * Checks whether the single-payment audit panel is visible in POS.
+     *
+     * @return {@code true} when {@code pos-single-payment-audit} is displayed
+     */
+    public boolean isSinglePaymentAuditVisible() {
+        waitForVisible(byTestId("pos-single-payment-audit"));
+        return isTestIdVisible("pos-single-payment-audit");
+    }
+
+    /**
+     * Returns the visible text of the POS single-payment audit panel.
+     *
+     * @return single-payment audit text
+     */
+    public String getSinglePaymentAuditText() {
+        return getTextTestId("pos-single-payment-audit");
+    }
 }

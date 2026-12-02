@@ -43,7 +43,8 @@ class FullCatalogOfflineMobileVisualE2ETest extends BaseE2ETest {
             "LAC-004", "LAC-005", "LAC-008", "LAC-009",
             "BEB-002", "BEB-003",
             "LIM-001", "LIM-002", "LIM-003",
-            "CUI-001", "PAN-010", "CUI-002", "CUI-003", "SRV-001");
+            "CUI-001", "PAN-010", "CUI-002", "CUI-003", "SRV-001",
+            "CAN-001", "ELE-001", "ELE-002");
 
     private static final List<String> STORE_A_INACTIVE_CODES = List.of("BEB-010", "LIM-015");
 
@@ -553,8 +554,8 @@ class FullCatalogOfflineMobileVisualE2ETest extends BaseE2ETest {
     class NeutralPathTests {
 
         /**
-         * Verifies client role offline in mobile 390x844 views cached Debes pagar hoy (142.85)
-         * and Disponible (75.17) cleanly with zero horizontal overflow.
+         * Verifies client role offline in mobile 390x844 views cached Debes pagar hoy (143.19)
+         * and Disponible (74.83) cleanly with zero horizontal overflow.
          */
         @Test
         void shouldDisplayCachedClientAccountOfflineInMobileViewport() {
@@ -591,8 +592,8 @@ class FullCatalogOfflineMobileVisualE2ETest extends BaseE2ETest {
 
             // Assert
             assertThat(offlineBannerVisible).isTrue();
-            assertThat(dueTodayCardText).contains("Debes pagar hoy").contains("142.85");
-            assertThat(availableCardText).containsIgnoringCase("disponible").contains("75.17");
+            assertThat(dueTodayCardText).contains("Debes pagar hoy").contains("143.19");
+            assertThat(availableCardText).containsIgnoringCase("disponible").contains("74.83");
             assertThat(mobileReport.scrollWidth()).isLessThanOrEqualTo(mobileReport.innerWidth());
             assertThat(mobileReport.overlaps()).isEmpty();
         }

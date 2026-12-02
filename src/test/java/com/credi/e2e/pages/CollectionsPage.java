@@ -1,5 +1,7 @@
 package com.credi.e2e.pages;
 
+import java.util.List;
+import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.Select;
@@ -206,5 +208,127 @@ public class CollectionsPage extends BasePage {
      */
     public String getPendingEmptyText() {
         return getTextTestId("collections-pending-empty");
+    }
+
+    /**
+     * Sets the collection evaluation date input and clicks {@code Recalcular}, waiting for reload.
+     *
+     * @param isoDate evaluation date in {@code YYYY-MM-DD} format
+     */
+    public void setPaymentDateAndRecalculate(String isoDate) {
+        setInputValueWithEvents("collections-payment-date-input", isoDate);
+        clickTestId("collections-recalculate-btn");
+        waitForInvisible(byTestId("collections-pending-loading"));
+        wait.until(d -> isTestIdVisible("collections-summary-card")
+                || isTestIdVisible("collections-pending-empty"));
+    }
+
+    /**
+     * Returns the contracted compensatory and moratory rate badge text.
+     *
+     * @return rate badge text
+     */
+    public String getRateBadgeText() {
+        return getTextTestId("collections-rate-badge");
+    }
+
+    /**
+     * Returns the compensatory interest breakdown text (original plus overdue).
+     *
+     * @return compensatory breakdown text
+     */
+    public String getCompBreakdownText() {
+        return getTextTestId("collections-comp-breakdown");
+    }
+
+    /**
+     * Checks whether the itemized obligations table is displayed.
+     *
+     * @return {@code true} if {@code collections-items-table} is visible
+     */
+    public boolean isItemsTableVisible() {
+        return isTestIdVisible("collections-items-table");
+    }
+
+    /**
+     * Returns the full text inside the itemized obligations table.
+     *
+     * @return items table text
+     */
+    public String getItemsTableText() {
+        return getTextTestId("collections-items-table");
+    }
+
+    /**
+     * Checks whether the early settlement section is visible.
+     *
+     * @return {@code true} if {@code collections-early-settlement-section} is visible
+     */
+    public boolean isEarlySettlementSectionVisible() {
+        return isTestIdVisible("collections-early-settlement-section");
+    }
+
+    /**
+     * Returns the full text inside the early settlement section.
+     *
+     * @return early settlement section text
+     */
+    public String getEarlySettlementSectionText() {
+        return getTextTestId("collections-early-settlement-section");
+    }
+
+    /**
+     * Checks whether the 0-day zero-interest early settlement badge is visible.
+     *
+     * @return {@code true} if {@code collections-early-zero-days-badge} is visible
+     */
+    public boolean isEarlyZeroDaysBadgeVisible() {
+        return isTestIdVisible("collections-early-zero-days-badge");
+    }
+
+    /**
+     * Returns the text of the 0-day zero-interest early settlement badge.
+     *
+     * @return zero-days badge text
+     */
+    public String getEarlyZeroDaysBadgeText() {
+        return getTextTestId("collections-early-zero-days-badge");
+    }
+
+    /**
+     * Opens and confirms early settlement for the option card matching the given ticket fragment.
+     *
+     * @param ticketFragment ticket code or description fragment
+     * @param method payment tender method ({@code EFECTIVO}, {@code YAPE_PLIN}, or {@code POS})
+     * @param operationNumber optional operation voucher number for digital/POS tenders
+     * @throws IllegalArgumentException if no early settlement option matches {@code ticketFragment}
+     */
+    public void settleEarlyByTicket(String ticketFragment, String method, String operationNumber) {
+        WebElement section = waitForVisible(byTestId("collections-early-settlement-section"));
+        List<WebElement> cards = section.findElements(
+                By.cssSelector("article[data-testid^='collections-early-option-']"));
+        String targetId = null;
+        for (WebElement card : cards) {
+            if (card.getText().contains(ticketFragment)) {
+                String testId = card.getAttribute("data-testid");
+                if (testId != null) {
+                    targetId = testId.replace("collections-early-option-", "");
+                    break;
+                }
+            }
+        }
+        if (targetId == null) {
+            throw new IllegalArgumentException("Early settlement option not found for: " + ticketFragment);
+        }
+        scrollToTestId("collections-early-settle-btn-" + targetId);
+        clickTestId("collections-early-settle-btn-" + targetId);
+        waitForVisible(byTestId("collections-early-settle-panel-" + targetId));
+        clickTestId("collections-early-method-" + method);
+        if (!"EFECTIVO".equals(method) && operationNumber != null) {
+            waitForVisible(byTestId("collections-early-operation-input"));
+            typeTestId("collections-early-operation-input", operationNumber);
+        }
+        clickTestId("collections-early-confirm-btn");
+        waitForVisible(byTestId("collections-receipt-card"));
     }
 }

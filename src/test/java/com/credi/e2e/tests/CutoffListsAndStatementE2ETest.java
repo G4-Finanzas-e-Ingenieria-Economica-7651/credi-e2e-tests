@@ -46,6 +46,8 @@ class CutoffListsAndStatementE2ETest extends BaseE2ETest {
             // Act
             cutoffsPage.selectCutoffRow("CLI-001");
             String cli001Items = cutoffsPage.getDetailItemsText();
+            boolean cli001OverdueCompVisible = cutoffsPage.isDetailOverdueCompVisible();
+            String cli001OverdueComp = cutoffsPage.getDetailOverdueCompText();
             String cli001Mora = cutoffsPage.getDetailMoraText();
             String cli001Total = cutoffsPage.getDetailTotalText();
             String cli001Whatsapp = cutoffsPage.getWhatsappHref();
@@ -58,11 +60,13 @@ class CutoffListsAndStatementE2ETest extends BaseE2ETest {
 
             // Assert
             assertThat(cli001Items).contains("REC-8102").contains("REC-8840");
+            assertThat(cli001OverdueCompVisible).isTrue();
+            assertThat(cli001OverdueComp).contains("0.34");
             assertThat(cutoffsPage.isDetailMoraVisible()).isTrue();
             assertThat(cli001Mora).contains("Intereses por mora").contains("S/ 0.07");
-            assertThat(cli001Total).contains("S/ 142.85");
+            assertThat(cli001Total).contains("S/ 143.19");
             assertThat(cli001Whatsapp).startsWith("https://wa.me/");
-            assertThat(URLDecoder.decode(cli001Whatsapp, StandardCharsets.UTF_8)).contains("142.85");
+            assertThat(URLDecoder.decode(cli001Whatsapp, StandardCharsets.UTF_8)).contains("143.19");
             assertThat(cli002Status).contains("Pagado");
             assertThat(cli002Mora).contains("S/ 0.00");
             assertThat(cli002Total).contains("S/ 251.66");
@@ -97,16 +101,16 @@ class CutoffListsAndStatementE2ETest extends BaseE2ETest {
             stmtPage.switchToStoreView();
 
             // Assert
-            assertThat(totalDue).contains("142.85");
-            assertThat(availableCredit).contains("75.17");
+            assertThat(totalDue).contains("143.19");
+            assertThat(availableCredit).contains("74.83");
             assertThat(moraAmount).contains("0.07");
-            assertThat(compAmount).contains("4.75");
+            assertThat(compAmount).contains("5.09");
             assertThat(capAmount).contains("138.03");
             assertThat(whatsappHref).startsWith("https://wa.me/");
             assertThat(URLDecoder.decode(whatsappHref, StandardCharsets.UTF_8))
                     .contains("Mendoza")
-                    .contains("142.85");
-            assertThat(clientPreviewText).contains("Debes pagar hoy").contains("142.85");
+                    .contains("143.19");
+            assertThat(clientPreviewText).contains("Debes pagar hoy").contains("143.19");
             assertThat(stmtPage.isImputationCardVisible()).isTrue();
             assertNoSevereBrowserErrors();
         }

@@ -122,7 +122,7 @@ class CounterCreditSaleE2ETest extends BaseE2ETest {
     class BadPathTests {
 
         /**
-         * Verifies selecting CLI-001 and exceeding S/ 75.17 available rejects the cart showing exact excess.
+         * Verifies selecting CLI-001 and exceeding S/ 74.83 available rejects the cart showing exact excess.
          */
         @Test
         void shouldRejectCartExceedingCli001AvailableCredit() {
@@ -143,10 +143,10 @@ class CounterCreditSaleE2ETest extends BaseE2ETest {
             posPage.incrementProduct("ABA-001");
 
             // Assert
-            assertThat(availableBefore).contains("75.17");
+            assertThat(availableBefore).contains("74.83");
             assertThat(posPage.isRejectedBannerVisible()).isTrue();
             assertThat(posPage.getRejectedBannerText()).contains("Excedente");
-            assertThat(posPage.getRejectedBannerText()).contains("23.99");
+            assertThat(posPage.getRejectedBannerText()).contains("24.33");
             assertThat(posPage.isSubmitEnabled()).isFalse();
         }
 
