@@ -58,6 +58,13 @@ def verify_schedule(case, response, expected, label):
     equal(f'{label}.currency', response['currency'], case['currency'])
     for field in ('tea', 'tem', 'tcea'):
         equal(f'{label}.displayRates.{field}', response['displayRates'][field], expected[field])
+    principal = f"{D(case['amount']):.2f}"
+    if case['grace']:
+        formula = f"P' = {principal} * (1 + TED)^{expected['graceDays']} = {expected['capitalizedPrincipal']}"
+    else:
+        formula = f'P = {principal} (sin gracia)'
+    equal(f'{label}.formulaSummary', response['formulaSummary'],
+          f"{formula} · TEM = {expected['tem']} % · R = {expected['constantInstallment']}")
     decimal_equal(f'{label}.tcea', response['tcea'], expected['tceaStored'])
     equal(f'{label}.schedule length', len(response['schedule']), len(expected['rows']))
     for i, (row, wanted) in enumerate(zip(response['schedule'], expected['rows'])):
@@ -73,8 +80,8 @@ def verify_schedule(case, response, expected, label):
 def verify_simulations(qa, clients):
     cases = list(scenarios(100))
     runner = Path(__file__).with_name('financial_node.cjs')
-    results = json.loads(subprocess.check_output(['node', str(runner)], input=json.dumps(cases), text=True),
-                         parse_float=D)
+    node_output = subprocess.check_output(['node', str(runner)], input=json.dumps(cases), encoding='utf-8')
+    results = json.loads(node_output, parse_float=D)
     for case, node_result in zip(cases, results, strict=True):
         try:
             expected = simulate(case)

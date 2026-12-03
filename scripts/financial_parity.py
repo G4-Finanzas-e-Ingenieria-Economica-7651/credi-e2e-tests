@@ -190,8 +190,9 @@ def scenarios(count):
             case.update(amount='20000.00', lateDays=0, earlyDays=0)
         if i == 5:
             case['amount'] = '5.00'
-        if 6 <= i <= 8:
-            period, fraction = (('MENSUAL', '.005'), ('ANUAL', '.0616778118'), ('ANUAL', '.0616778119'))[i - 6]
+        if 6 <= i <= 9:
+            period, fraction = (('MENSUAL', '.005'), ('ANUAL', '.0616778118'), ('ANUAL', '.0616778119'),
+                                ('ANUAL', '.06167781186449828'))[i - 6]
             case.update(amount='501.00', n=3, grace=False, purchase='2026-10-20T10:00:00',
                         cutoffDay=25, cutoffTime='20:00:00', paymentDay=5,
                         comp=['EFECTIVA', period, 1, fraction])
