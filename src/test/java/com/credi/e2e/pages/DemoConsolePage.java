@@ -167,7 +167,7 @@ public class DemoConsolePage extends BasePage {
     }
 
     /**
-     * Switches back to the main Expo 10 min tab in the demo console header.
+     * Switches back to the main Expo 20 min tab in the demo console header.
      */
     public void openMainTab() {
         clickTestId("demo-track-main");

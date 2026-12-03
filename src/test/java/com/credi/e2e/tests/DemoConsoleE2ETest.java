@@ -17,6 +17,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
+import org.openqa.selenium.By;
+import org.openqa.selenium.Keys;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -30,7 +32,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class DemoConsoleE2ETest extends BaseE2ETest {
 
     private static final String DEMO_KEY = System.getProperty(
-            "credi.demoKey", System.getenv().getOrDefault("CREDI_DEMO_KEY", "demo-local-credi-2026"));
+            "credi.demoKey", System.getenv("CREDI_DEMO_KEY"));
     private static final String STEP_2_TITLE = "Cartera y Exigible hoy";
 
     /**
@@ -78,12 +80,18 @@ class DemoConsoleE2ETest extends BaseE2ETest {
             console.waitForLoaded();
             // Act
             boolean listOpenInitially = console.isStepListOpen();
+            String duration = driver.findElement(By.cssSelector("[data-testid=demo-timer]")).getText();
+            String pace = driver.findElement(By.cssSelector("[data-testid=demo-timer-pace]")).getText();
+            console.openStepList();
+            driver.switchTo().activeElement().sendKeys(Keys.ESCAPE);
+            By listTrigger = By.cssSelector("[data-testid=demo-list-btn]");
+            wait.until(d -> d.switchTo().activeElement().equals(d.findElement(listTrigger)));
             console.setDemoKey(DEMO_KEY);
             console.waitForServerReady();
             console.waitForKeyValidated();
             String systemDate = console.getSystemDateText();
             console.advanceToStep(2);
-            console.waitForStepCounterStartingWith("Paso 2 de 12");
+            console.waitForStepCounterStartingWith("Paso 2 de 16");
             String counterAtStep2 = console.getStepCounterText();
             String titleAtStep2 = console.getStepTitle();
             console.clickTermChip(0);
@@ -92,7 +100,7 @@ class DemoConsoleE2ETest extends BaseE2ETest {
             console.waitForCheckpointMarker(2);
             boolean checkpointSaved = console.hasCheckpointMarker(2);
             console.jumpToStep(1);
-            console.waitForStepCounterStartingWith("Paso 1 de 12");
+            console.waitForStepCounterStartingWith("Paso 1 de 16");
             console.closeStepList();
             console.openGlossaryTab();
             console.searchGlossary("TCEA");
@@ -104,15 +112,17 @@ class DemoConsoleE2ETest extends BaseE2ETest {
             String toast = console.waitForToastContaining("Base restaurada");
             // Assert
             assertThat(listOpenInitially).isFalse();
+            assertThat(duration).isEqualTo("00:00 / 20:00");
+            assertThat(pace).isEqualTo("En ritmo");
             assertThat(systemDate).isEqualTo(expectedToday);
-            assertThat(counterAtStep2).isEqualTo("Paso 2 de 12");
+            assertThat(counterAtStep2).isEqualTo("Paso 2 de 16");
             assertThat(titleAtStep2).isEqualTo(STEP_2_TITLE);
             assertThat(termPanelText).isNotBlank();
             assertThat(checkpointSaved).isTrue();
             assertThat(glossaryText).contains("TCEA");
             assertThat(confirmMessage).contains("datos originales");
             assertThat(toast).contains("recárgala (F5)");
-            assertThat(console.getStepCounterText()).startsWith("Paso 1 de 12");
+            assertThat(console.getStepCounterText()).startsWith("Paso 1 de 16");
         }
     }
 
