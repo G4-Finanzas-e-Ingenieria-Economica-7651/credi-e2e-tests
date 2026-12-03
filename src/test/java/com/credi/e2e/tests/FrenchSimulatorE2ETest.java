@@ -4,6 +4,8 @@ import com.credi.e2e.base.BaseE2ETest;
 import com.credi.e2e.pages.LoginPage;
 import com.credi.e2e.pages.ShellPage;
 import com.credi.e2e.pages.SimulatorPage;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -42,9 +44,18 @@ class FrenchSimulatorE2ETest extends BaseE2ETest {
             simPage.selectClientContaining("Mendoza");
 
             // Act
+            LocalDate today = LocalDate.now(ZoneId.of("America/Lima"));
+            int cutoffDay = Math.min(today.minusDays(16).getDayOfMonth(), 28);
+            int payDay = Math.min(today.plusDays(25).getDayOfMonth(), 28);
+            LocalDate targetCutoff = today.minusDays(16);
+            LocalDate targetPay = payDay > cutoffDay
+                    ? targetCutoff.withDayOfMonth(payDay)
+                    : targetCutoff.plusMonths(1).withDayOfMonth(payDay);
+            String purchaseDateTime = targetPay.minusDays(16) + "T10:00";
+
             simPage.setAmount("120.00");
             simPage.setInstallments("3");
-            simPage.setPurchaseDateTime("2026-10-20T10:00");
+            simPage.setPurchaseDateTime(purchaseDateTime);
             simPage.calculate();
             wait.until(d -> simPage.getCapitalizedPrincipalText().contains("120.91"));
 

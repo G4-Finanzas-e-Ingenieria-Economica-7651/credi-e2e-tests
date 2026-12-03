@@ -7,6 +7,9 @@ import com.credi.e2e.pages.LoginPage;
 import com.credi.e2e.pages.ShellPage;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Order;
@@ -40,7 +43,10 @@ class CutoffListsAndStatementE2ETest extends BaseE2ETest {
             new ShellPage(driver).navigateSidebar("cutoffs");
             CutoffsPage cutoffsPage = new CutoffsPage(driver);
             cutoffsPage.waitForLoaded();
-            cutoffsPage.selectCycleContaining("25/10/2026");
+            String mariaCutoffLabel = LocalDate.now(ZoneId.of("America/Lima"))
+                    .minusDays(16)
+                    .format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+            cutoffsPage.selectCycleContaining(mariaCutoffLabel);
             clearBrowserLogs();
 
             // Act
@@ -165,14 +171,16 @@ class CutoffListsAndStatementE2ETest extends BaseE2ETest {
             new ShellPage(driver).navigateSidebar("cutoffs");
             CutoffsPage cutoffsPage = new CutoffsPage(driver);
             cutoffsPage.waitForLoaded();
-            String countBefore = cutoffsPage.getCountText();
+            cutoffsPage.generateCutoffs();
+            assertThat(cutoffsPage.isGenerateBannerVisible()).isTrue();
+            String countAfterFirst = cutoffsPage.getCountText();
 
             // Act
             cutoffsPage.generateCutoffs();
 
             // Assert
             assertThat(cutoffsPage.isGenerateBannerVisible()).isTrue();
-            assertThat(cutoffsPage.getCountText()).isEqualTo(countBefore);
+            assertThat(cutoffsPage.getCountText()).isEqualTo(countAfterFirst);
         }
     }
 }

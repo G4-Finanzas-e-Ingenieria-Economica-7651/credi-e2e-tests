@@ -42,7 +42,7 @@ public class CatalogPage extends BasePage {
      * @param query product code, description, or brand filter
      */
     public void search(String query) {
-        typeTestId("catalog-search-input", query);
+        setInputValueWithEvents("catalog-search-input", query == null ? "" : query);
     }
 
     /**
@@ -252,6 +252,59 @@ public class CatalogPage extends BasePage {
     }
 
     /**
+     * Clicks a status filter tab ({@code ACTIVO}, {@code AGOTADO}, {@code BAJA}, or {@code TODOS}/{@code ALL}).
+     *
+     * @param status status filter key
+     */
+    public void filterStatus(String status) {
+        String normalized = "ALL".equalsIgnoreCase(status) ? "TODOS" : status.toUpperCase(Locale.ROOT);
+        clickTestId("catalog-status-" + normalized);
+    }
+
+    /**
+     * Returns the visible label of a status filter tab including its live item count.
+     *
+     * @param status status filter key ({@code ACTIVO}, {@code AGOTADO}, {@code BAJA}, or {@code TODOS}/{@code ALL})
+     * @return tab button text
+     */
+    public String getStatusTabText(String status) {
+        String normalized = "ALL".equalsIgnoreCase(status) ? "TODOS" : status.toUpperCase(Locale.ROOT);
+        return getTextTestId("catalog-status-" + normalized);
+    }
+
+    /**
+     * Returns whether the catalog pagination bar is visible.
+     *
+     * @return {@code true} when {@code catalog-pagination} is displayed
+     */
+    public boolean isPaginationVisible() {
+        return isTestIdVisible("catalog-pagination");
+    }
+
+    /**
+     * Returns the pagination indicator text (e.g. {@code Pagina 1 de 4}).
+     *
+     * @return pagination indicator label
+     */
+    public String getPageIndicatorText() {
+        return getTextTestId("catalog-page-indicator");
+    }
+
+    /**
+     * Advances to the next catalog page.
+     */
+    public void goToNextPage() {
+        clickTestId("catalog-page-next");
+    }
+
+    /**
+     * Returns to the previous catalog page.
+     */
+    public void goToPreviousPage() {
+        clickTestId("catalog-page-prev");
+    }
+
+    /**
      * Clicks a category filter chip.
      *
      * @param category category chip suffix (e.g. {@code Todos}, {@code Abarrotes})
@@ -261,20 +314,12 @@ public class CatalogPage extends BasePage {
     }
 
     /**
-     * Sets the show-inactive checkbox state explicitly and waits until the checkbox reflects it.
+     * Selects either {@code ACTIVO} only ({@code false}) or {@code TODOS} ({@code true}) via status tabs.
      *
-     * @param show {@code true} to include {@code BAJA} items, {@code false} to hide them
+     * @param show {@code true} to view all statuses, {@code false} to view active items only
      */
     public void setShowInactive(boolean show) {
-        setCheckbox("catalog-show-inactive-checkbox", show);
-        wait.until(d -> d.findElement(byTestId("catalog-show-inactive-checkbox")).isSelected() == show);
-    }
-
-    /**
-     * Toggles the show-inactive checkbox.
-     */
-    public void toggleShowInactive() {
-        clickTestId("catalog-show-inactive-checkbox");
+        filterStatus(show ? "TODOS" : "ACTIVO");
     }
 
     /**
@@ -391,12 +436,40 @@ public class CatalogPage extends BasePage {
     }
 
     /**
-     * Toggles a product status between active and deactivated.
+     * Marks an active product as out of stock ({@code AGOTADO}).
+     *
+     * @param code product code
+     */
+    public void markProductAgotado(String code) {
+        clickTestId("catalog-mark-agotado-btn-" + code);
+    }
+
+    /**
+     * Restocks an out-of-stock ({@code AGOTADO}) product back to {@code ACTIVO}.
+     *
+     * @param code product code
+     */
+    public void restockProduct(String code) {
+        clickTestId("catalog-restock-btn-" + code);
+    }
+
+    /**
+     * Toggles a product status between active/out-of-stock and deactivated.
      *
      * @param code product code
      */
     public void toggleProductStatus(String code) {
         clickTestId("catalog-toggle-status-btn-" + code);
+    }
+
+    /**
+     * Returns the status badge text rendered on a product card.
+     *
+     * @param code product code
+     * @return status badge label
+     */
+    public String getProductStatusBadgeText(String code) {
+        return getTextTestId("catalog-status-badge-" + code);
     }
 
     /**

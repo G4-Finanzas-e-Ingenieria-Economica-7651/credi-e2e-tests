@@ -84,7 +84,7 @@ public class PosPage extends BasePage {
      * @param query search filter string
      */
     public void filterSearch(String query) {
-        typeTestId("pos-product-search-input", query);
+        setInputValueWithEvents("pos-product-search-input", query == null ? "" : query);
     }
 
     /**
@@ -571,5 +571,26 @@ public class PosPage extends BasePage {
      */
     public String getSinglePaymentAuditText() {
         return getTextTestId("pos-single-payment-audit");
+    }
+
+    /**
+     * Checks whether the {@code Agotado} badge is rendered on a product card in POS.
+     *
+     * @param productCode product code
+     * @return {@code true} when {@code pos-product-agotado-badge-*} is visible
+     */
+    public boolean isProductAgotadoBadgeVisible(String productCode) {
+        waitForVisible(byTestId("pos-product-card-" + productCode));
+        return isTestIdVisible("pos-product-agotado-badge-" + productCode);
+    }
+
+    /**
+     * Returns the {@code title} tooltip attribute of the add-product button.
+     *
+     * @param productCode product code
+     * @return button title attribute, or {@code null} if absent
+     */
+    public String getAddProductButtonTitle(String productCode) {
+        return getAttributeTestId("pos-add-product-" + productCode, "title");
     }
 }

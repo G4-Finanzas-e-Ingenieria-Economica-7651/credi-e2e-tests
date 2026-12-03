@@ -11,6 +11,10 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.ClassOrderer;
@@ -209,18 +213,26 @@ class CashierCollectionAndAllocationE2ETest extends BaseE2ETest {
             collectionsPage.selectClientContaining("Mendoza");
 
             // Act
+            LocalDate today = LocalDate.now(ZoneId.of("America/Lima"));
+            long deltaDays = ChronoUnit.DAYS.between(LocalDate.of(2026, 12, 3), today);
+            DateTimeFormatter ddMmYyyy = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+            String rec8102Date = LocalDate.of(2026, 10, 8).plusDays(deltaDays).format(ddMmYyyy);
+            String rec8840Date = LocalDate.of(2026, 11, 4).plusDays(deltaDays).format(ddMmYyyy);
+            String dueIsoDate = today.minusDays(5).toString();
+            String todayIsoDate = today.toString();
+
             String rateBadge = collectionsPage.getRateBadgeText();
             String compBreakdown = collectionsPage.getCompBreakdownText();
             boolean itemsVisible = collectionsPage.isItemsTableVisible();
             String itemsTableText = collectionsPage.getItemsTableText();
 
-            collectionsPage.setPaymentDateAndRecalculate("2026-11-05");
+            collectionsPage.setPaymentDateAndRecalculate(dueIsoDate);
             wait.until(d -> collectionsPage.getTotalDueText().contains("142.78"));
-            String dueOnNov5 = collectionsPage.getTotalDueText();
+            String dueOnCutoffPaymentDate = collectionsPage.getTotalDueText();
 
-            collectionsPage.setPaymentDateAndRecalculate("2026-11-10");
+            collectionsPage.setPaymentDateAndRecalculate(todayIsoDate);
             wait.until(d -> collectionsPage.getTotalDueText().contains("143.19"));
-            String dueOnNov10 = collectionsPage.getTotalDueText();
+            String dueOnToday = collectionsPage.getTotalDueText();
 
             collectionsPage.selectClientContaining("Benitez");
             String jorgeDue = collectionsPage.getTotalDueText();
@@ -234,10 +246,10 @@ class CashierCollectionAndAllocationE2ETest extends BaseE2ETest {
             assertThat(itemsTableText)
                     .contains("REC-8102")
                     .contains("REC-8840")
-                    .contains("15/09/2026")
-                    .contains("12/10/2026");
-            assertThat(dueOnNov5).contains("142.78");
-            assertThat(dueOnNov10).contains("143.19");
+                    .contains(rec8102Date)
+                    .contains(rec8840Date);
+            assertThat(dueOnCutoffPaymentDate).contains("142.78");
+            assertThat(dueOnToday).contains("143.19");
 
             assertThat(jorgeDue).contains("313.74");
             assertThat(jorgeBreakdown).contains("2.27").contains("9.56");

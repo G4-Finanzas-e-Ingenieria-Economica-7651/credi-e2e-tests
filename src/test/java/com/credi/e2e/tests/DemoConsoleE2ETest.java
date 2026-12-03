@@ -9,6 +9,9 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -61,39 +64,55 @@ class DemoConsoleE2ETest extends BaseE2ETest {
     @DisplayName("GoodPathTests")
     class GoodPathTests {
         /**
-         * Verifies key setup, server readiness, forward navigation saving restore point paso-2,
-         * jumping back from the step list and a confirmed reset that leaves the console on step 1.
+         * Verifies key setup, server readiness, collapsed step drawer by default, clickable term chips,
+         * Glosario tab search, forward navigation saving restore point paso-2, jumping back from the
+         * step list and a confirmed reset that leaves the console on step 1.
          */
         @Test
         void shouldNavigateSaveRestorePointJumpBackAndResetDemoWithConfirmation() {
             // Arrange
+            String expectedToday = LocalDate.now(ZoneId.of("America/Lima"))
+                    .format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
             open("/demo");
             DemoConsolePage console = new DemoConsolePage(driver);
             console.waitForLoaded();
             // Act
+            boolean listOpenInitially = console.isStepListOpen();
             console.setDemoKey(DEMO_KEY);
             console.waitForServerReady();
             console.waitForKeyValidated();
             String systemDate = console.getSystemDateText();
             console.advanceToStep(2);
-            console.waitForStepCounterStartingWith("Paso 2 de");
+            console.waitForStepCounterStartingWith("Paso 2 de 12");
+            String counterAtStep2 = console.getStepCounterText();
             String titleAtStep2 = console.getStepTitle();
+            console.clickTermChip(0);
+            String termPanelText = console.getTermPanelText();
             console.openStepList();
             console.waitForCheckpointMarker(2);
             boolean checkpointSaved = console.hasCheckpointMarker(2);
             console.jumpToStep(1);
-            console.waitForStepCounterStartingWith("Paso 1 de");
+            console.waitForStepCounterStartingWith("Paso 1 de 12");
+            console.closeStepList();
+            console.openGlossaryTab();
+            console.searchGlossary("TCEA");
+            String glossaryText = console.getGlossaryResultsText();
+            console.openMainTab();
             console.clickReset();
             String confirmMessage = console.getConfirmMessage();
             console.acceptConfirmation();
             String toast = console.waitForToastContaining("Base restaurada");
             // Assert
-            assertThat(systemDate).isEqualTo("10/11/2026");
+            assertThat(listOpenInitially).isFalse();
+            assertThat(systemDate).isEqualTo(expectedToday);
+            assertThat(counterAtStep2).isEqualTo("Paso 2 de 12");
             assertThat(titleAtStep2).isEqualTo(STEP_2_TITLE);
+            assertThat(termPanelText).isNotBlank();
             assertThat(checkpointSaved).isTrue();
+            assertThat(glossaryText).contains("TCEA");
             assertThat(confirmMessage).contains("datos originales");
             assertThat(toast).contains("recárgala (F5)");
-            assertThat(console.getStepCounterText()).startsWith("Paso 1 de");
+            assertThat(console.getStepCounterText()).startsWith("Paso 1 de 12");
         }
     }
 

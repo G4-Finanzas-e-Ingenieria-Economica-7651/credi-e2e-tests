@@ -15,9 +15,14 @@ import com.credi.e2e.pages.LoginPage;
 import com.credi.e2e.pages.PosPage;
 import com.credi.e2e.pages.ShellPage;
 import com.credi.e2e.pages.SimulatorPage;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -41,15 +46,36 @@ class FullCatalogOfflineMobileVisualE2ETest extends BaseE2ETest {
             "ABA-002", "ABA-003", "ABA-004", "ABA-005", "ABA-006", "ABA-007",
             "ABA-030", "ABA-031", "ABA-050",
             "LAC-004", "LAC-005", "LAC-008", "LAC-009",
-            "BEB-002", "BEB-003",
+            "BEB-002",
             "LIM-001", "LIM-002", "LIM-003",
             "CUI-001", "PAN-010", "CUI-002", "CUI-003", "SRV-001",
-            "CAN-001", "ELE-001", "ELE-002");
+            "CAN-001", "ELE-001", "ELE-002", "ELE-003");
+
+    private static final List<String> STORE_A_OUT_OF_STOCK_CODES = List.of("BEB-003");
 
     private static final List<String> STORE_A_INACTIVE_CODES = List.of("BEB-010", "LIM-015");
 
     private static final List<String> STORE_B_BAKERY_CODES = List.of(
             "PAN-001", "PAN-002", "PAN-003", "PAN-004", "PAN-005", "PAN-006");
+
+    private List<String> collectAllPaginatedCodesAndImages(CatalogPage catalogPage, List<String> imageFailures) {
+        Set<String> collected = new LinkedHashSet<>();
+        while (true) {
+            collected.addAll(catalogPage.getVisibleProductCodes());
+            imageFailures.addAll(catalogPage.findInvalidProductImages());
+            String indicator = catalogPage.getPageIndicatorText();
+            String[] parts = indicator.replace("Pagina ", "").split(" de ");
+            int current = Integer.parseInt(parts[0].trim());
+            int total = Integer.parseInt(parts[1].trim());
+            if (current >= total) {
+                break;
+            }
+            String nextPrefix = "Pagina " + (current + 1) + " de ";
+            catalogPage.goToNextPage();
+            wait.until(d -> catalogPage.getPageIndicatorText().startsWith(nextPrefix));
+        }
+        return new ArrayList<>(collected);
+    }
 
     private void auditViewport(
             BasePage page,
@@ -111,16 +137,26 @@ class FullCatalogOfflineMobileVisualE2ETest extends BaseE2ETest {
             String customCode = "E2E-AZR-" + ThreadLocalRandom.current().nextInt(1000, 9999);
 
             // Act
-            catalogPage.setShowInactive(false);
+            catalogPage.filterStatus("ACTIVO");
             catalogPage.awaitProductCardInvisible("BEB-010");
-            catalogPage.awaitProductCardInvisible("LIM-015");
-            List<String> activeOnlyCodes = catalogPage.getVisibleProductCodes();
-            catalogPage.setShowInactive(true);
+            catalogPage.awaitProductCardInvisible("BEB-003");
+            List<String> storeAImageFailures = new ArrayList<>();
+            List<String> activeOnlyCodes = collectAllPaginatedCodesAndImages(catalogPage, storeAImageFailures);
+
+            catalogPage.filterStatus("AGOTADO");
+            catalogPage.waitForProductCardVisible("BEB-003");
+            List<String> agotadoCodes = collectAllPaginatedCodesAndImages(catalogPage, storeAImageFailures);
+
+            catalogPage.filterStatus("BAJA");
             catalogPage.waitForProductCardVisible("BEB-010");
             catalogPage.waitForProductCardVisible("LIM-015");
-            List<String> allStoreACodes = catalogPage.getVisibleProductCodes();
-            List<String> storeAImageFailures = catalogPage.findInvalidProductImages();
+            List<String> inactiveCodes = collectAllPaginatedCodesAndImages(catalogPage, storeAImageFailures);
 
+            catalogPage.filterStatus("TODOS");
+            catalogPage.waitForLoaded();
+            List<String> allStoreACodes = collectAllPaginatedCodesAndImages(catalogPage, storeAImageFailures);
+
+            catalogPage.filterStatus("ACTIVO");
             catalogPage.createProductWithStockPhoto(
                     customCode,
                     "Bolsa",
@@ -133,6 +169,7 @@ class FullCatalogOfflineMobileVisualE2ETest extends BaseE2ETest {
                     true,
                     true);
             String createSuccess = catalogPage.getFormSuccessText();
+            catalogPage.search(customCode);
             catalogPage.waitForProductCardVisible(customCode);
             String createdCardImageSrc = catalogPage.getProductCardImageSrc(customCode);
 
@@ -148,7 +185,11 @@ class FullCatalogOfflineMobileVisualE2ETest extends BaseE2ETest {
             // Assert
             assertThat(activeOnlyCodes).containsAll(STORE_A_ACTIVE_CODES);
             assertThat(activeOnlyCodes).doesNotContainAnyElementsOf(STORE_A_INACTIVE_CODES);
+            assertThat(activeOnlyCodes).doesNotContainAnyElementsOf(STORE_A_OUT_OF_STOCK_CODES);
+            assertThat(agotadoCodes).containsAll(STORE_A_OUT_OF_STOCK_CODES);
+            assertThat(inactiveCodes).containsAll(STORE_A_INACTIVE_CODES);
             assertThat(allStoreACodes).containsAll(STORE_A_ACTIVE_CODES);
+            assertThat(allStoreACodes).containsAll(STORE_A_OUT_OF_STOCK_CODES);
             assertThat(allStoreACodes).containsAll(STORE_A_INACTIVE_CODES);
             assertThat(storeAImageFailures).isEmpty();
 
@@ -318,13 +359,21 @@ class FullCatalogOfflineMobileVisualE2ETest extends BaseE2ETest {
             boolean queueClearedAfterOnline;
 
             // Act
+            LocalDate today = LocalDate.now(ZoneId.of("America/Lima"));
+            int cutoffDay = Math.min(today.minusDays(16).getDayOfMonth(), 28);
+            int payDay = Math.min(today.plusDays(25).getDayOfMonth(), 28);
+            LocalDate targetCutoff = today.minusDays(16);
+            LocalDate targetPay = payDay > cutoffDay
+                    ? targetCutoff.withDayOfMonth(payDay)
+                    : targetCutoff.plusMonths(1).withDayOfMonth(payDay);
+            String simPurchaseDateTime = targetPay.minusDays(16) + "T10:00";
             try {
                 setNetworkOffline(true);
                 offlineBannerVisibleInSim = shellPage.isOfflineBannerVisible();
                 simPage.selectClientContaining("Mendoza");
                 simPage.setAmount("120.00");
                 simPage.setInstallments("3");
-                simPage.setPurchaseDateTime("2026-10-20T10:00");
+                simPage.setPurchaseDateTime(simPurchaseDateTime);
                 simPage.calculate();
                 wait.until(d -> simPage.getCapitalizedPrincipalText().contains("120.91"));
                 simPage.isOfflineBadgeVisible();
@@ -504,11 +553,14 @@ class FullCatalogOfflineMobileVisualE2ETest extends BaseE2ETest {
         }
 
         /**
-         * Verifies the client portal for Maria shows the "Por vencer" card with S/ 128.61 due 05/12/2026.
+         * Verifies the client portal for Maria shows the "Por vencer" card with S/ 128.61 due on next cycle date.
          */
         @Test
         void shouldShowMariaUpcomingCardWithTotalAndDueDate() {
             // Arrange
+            String expectedUpcomingDate = LocalDate.now(ZoneId.of("America/Lima"))
+                    .plusDays(25)
+                    .format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
             open("/login");
             new LoginPage(driver).loginAs("client", "maria.mendoza", "ClienteMaria2026!");
             wait.until(d -> d.getCurrentUrl().contains("/client/"));
@@ -523,7 +575,7 @@ class FullCatalogOfflineMobileVisualE2ETest extends BaseE2ETest {
             // Assert
             assertThat(upcomingVisible).isTrue();
             assertThat(upcomingTotal).contains("S/ 128.61");
-            assertThat(upcomingCardText).contains("05/12/2026");
+            assertThat(upcomingCardText).contains(expectedUpcomingDate);
         }
 
         /**

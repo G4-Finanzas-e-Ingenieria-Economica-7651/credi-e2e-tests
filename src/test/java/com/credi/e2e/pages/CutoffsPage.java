@@ -38,10 +38,12 @@ public class CutoffsPage extends BasePage {
     }
 
     /**
-     * Triggers manual cutoff generation and waits for the feedback banner.
+     * Triggers manual cutoff generation and waits until generation completes with feedback or error.
      */
     public void generateCutoffs() {
         clickTestId("cutoffs-generate-btn");
+        wait.until(d -> isTestIdEnabled("cutoffs-generate-btn")
+                && (isTestIdVisible("cutoffs-generate-banner") || isTestIdVisible("cutoffs-generate-error")));
     }
 
     /**

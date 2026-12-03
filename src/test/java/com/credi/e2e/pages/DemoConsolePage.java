@@ -130,15 +130,85 @@ public class DemoConsolePage extends BasePage {
     }
 
     /**
-     * Makes the step list visible: on wide screens it is always shown, on narrow ones the "Pasos"
-     * button opens it as a panel.
+     * Returns whether the step drawer panel is currently visible.
+     *
+     * @return {@code true} when {@code demo-list-panel} is displayed
+     */
+    public boolean isStepListOpen() {
+        return isTestIdVisible("demo-list-panel");
+    }
+
+    /**
+     * Makes the step list visible by clicking the header step-list toggle button.
      */
     public void openStepList() {
-        var toggles = driver.findElements(byTestId("demo-list-btn"));
-        if (!toggles.isEmpty() && toggles.get(0).isDisplayed()) {
+        if (!isStepListOpen()) {
             clickTestId("demo-list-btn");
         }
         waitForVisible(byTestId("demo-list-panel"));
+    }
+
+    /**
+     * Closes the step drawer panel if it is currently open.
+     */
+    public void closeStepList() {
+        if (isStepListOpen()) {
+            clickTestId("demo-list-close");
+            waitForInvisible(byTestId("demo-list-panel"));
+        }
+    }
+
+    /**
+     * Opens the dedicated Glosario tab in the demo console header.
+     */
+    public void openGlossaryTab() {
+        clickTestId("demo-tab-glossary");
+        waitForVisible(byTestId("demo-glossary"));
+    }
+
+    /**
+     * Switches back to the main Expo 10 min tab in the demo console header.
+     */
+    public void openMainTab() {
+        clickTestId("demo-track-main");
+        waitForVisible(byTestId("demo-step-card"));
+    }
+
+    /**
+     * Types a search query into the Glosario filter input.
+     *
+     * @param query term or definition fragment
+     */
+    public void searchGlossary(String query) {
+        typeTestId("demo-glossary-search", query);
+    }
+
+    /**
+     * Returns the visible text inside the Glosario results list.
+     *
+     * @return glossary results text
+     */
+    public String getGlossaryResultsText() {
+        return getTextTestId("demo-glossary-results");
+    }
+
+    /**
+     * Clicks a clickable concept chip under the spoken script and waits for its inline explanation panel.
+     *
+     * @param index zero-based chip index
+     */
+    public void clickTermChip(int index) {
+        clickTestId("demo-term-chip-" + index);
+        waitForVisible(byTestId("demo-term-panel"));
+    }
+
+    /**
+     * Returns the inline term explanation panel text.
+     *
+     * @return term explanation text
+     */
+    public String getTermPanelText() {
+        return getTextTestId("demo-term-panel");
     }
 
     /**

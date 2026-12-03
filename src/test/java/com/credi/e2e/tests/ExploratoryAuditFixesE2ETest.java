@@ -26,6 +26,9 @@ import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
@@ -91,12 +94,13 @@ class ExploratoryAuditFixesE2ETest extends BaseE2ETest {
                             .build(),
                     HttpResponse.BodyHandlers.ofString());
             String jwt = extractGroup(TOKEN_PATTERN, loginRes.body(), "token");
+            String futureCycleIso = LocalDate.now(ZoneId.of("America/Lima")).plusDays(15).toString();
             HttpResponse<String> cutoffRes = client.send(
                     HttpRequest.newBuilder()
                             .uri(URI.create(apiBase + "/api/store/cutoffs/generate"))
                             .header("Content-Type", "application/json")
                             .header("Authorization", "Bearer " + jwt)
-                            .POST(HttpRequest.BodyPublishers.ofString("{\"cycleDate\":\"2026-11-25\"}"))
+                            .POST(HttpRequest.BodyPublishers.ofString("{\"cycleDate\":\"" + futureCycleIso + "\"}"))
                             .build(),
                     HttpResponse.BodyHandlers.ofString());
             return cutoffRes.statusCode();
@@ -341,8 +345,11 @@ class ExploratoryAuditFixesE2ETest extends BaseE2ETest {
             posPage.waitForLoaded();
 
             // Act
+            LocalDate today = LocalDate.now(ZoneId.of("America/Lima"));
+            String todayDdMmYyyy = today.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+            boolean onlineBadgeVisible = posPage.isOnlineBadgeVisible();
             boolean clockBadgeVisible = posPage.isFixedClockBadgeVisible();
-            String clockBadgeText = posPage.getFixedClockBadgeText();
+            String clockBadgeText = clockBadgeVisible ? posPage.getFixedClockBadgeText() : "";
             posPage.selectClientContaining("Ramos");
             posPage.filterSearch("ABA-001");
             posPage.addProduct("ABA-001");
@@ -404,15 +411,18 @@ class ExploratoryAuditFixesE2ETest extends BaseE2ETest {
             CutoffsPage cutoffsPage = new CutoffsPage(driver);
             cutoffsPage.waitForLoaded();
             List<String> cycleOptions = cutoffsPage.getCycleOptionValues();
-            cutoffsPage.selectCycleStartingWith("2026-08-25");
+            String olderCyclePrefix = cycleOptions.get(cycleOptions.size() - 1).substring(0, 10);
+            String mariaCutoffPrefix = today.minusDays(16).toString();
+            String futureCyclePrefix = today.plusDays(15).toString();
+            cutoffsPage.selectCycleStartingWith(olderCyclePrefix);
             cutoffsPage.generateCutoffs();
             cutoffsPage.isGenerateBannerVisible();
-            String selectedAfterAugust = cutoffsPage.getSelectedCycleValue();
+            String selectedAfterOlder = cutoffsPage.getSelectedCycleValue();
 
-            cutoffsPage.selectCycleStartingWith("2026-10-25");
+            cutoffsPage.selectCycleStartingWith(mariaCutoffPrefix);
             cutoffsPage.generateCutoffs();
             cutoffsPage.isGenerateBannerVisible();
-            String selectedAfterOctober = cutoffsPage.getSelectedCycleValue();
+            String selectedAfterMaria = cutoffsPage.getSelectedCycleValue();
             String octCount = cutoffsPage.getCountText();
             boolean octCli002Visible = cutoffsPage.isCutoffRowVisible("CLI-002");
 
@@ -420,8 +430,10 @@ class ExploratoryAuditFixesE2ETest extends BaseE2ETest {
             saveEvidenceScreenshot("v4_cutoffs_october_desktop.png");
 
             // Assert
-            assertThat(clockBadgeVisible).isTrue();
-            assertThat(clockBadgeText).contains("10/11/2026");
+            assertThat(onlineBadgeVisible).isTrue();
+            if (clockBadgeVisible) {
+                assertThat(clockBadgeText).contains(todayDdMmYyyy);
+            }
 
             assertThat(successText).contains("REC-");
             assertThat(successText).contains(previewPrincipal);
@@ -440,9 +452,9 @@ class ExploratoryAuditFixesE2ETest extends BaseE2ETest {
             assertThat(zeroGraceTotal).contains("S/ 123.44");
             assertThat(zeroGraceRow3).contains("Saldo 0.00");
 
-            assertThat(cycleOptions).noneMatch(v -> v != null && v.startsWith("2026-11-25"));
-            assertThat(selectedAfterAugust).startsWith("2026-08-25");
-            assertThat(selectedAfterOctober).startsWith("2026-10-25");
+            assertThat(cycleOptions).noneMatch(v -> v != null && v.startsWith(futureCyclePrefix));
+            assertThat(selectedAfterOlder).startsWith(olderCyclePrefix);
+            assertThat(selectedAfterMaria).startsWith(mariaCutoffPrefix);
             assertThat(Integer.parseInt(octCount)).isGreaterThanOrEqualTo(1);
             assertThat(octCli002Visible).isTrue();
             assertThat(futureCutoffStatus).isEqualTo(422);
